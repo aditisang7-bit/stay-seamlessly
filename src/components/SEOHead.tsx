@@ -7,9 +7,10 @@ interface SEOHeadProps {
   ogImage?: string;
   ogType?: string;
   jsonLd?: Record<string, any> | Record<string, any>[];
+  noindex?: boolean;
 }
 
-const SEOHead = ({ title, description, canonical, ogImage, ogType = 'website', jsonLd }: SEOHeadProps) => {
+const SEOHead = ({ title, description, canonical, ogImage, ogType = 'website', jsonLd, noindex }: SEOHeadProps) => {
   useEffect(() => {
     document.title = title;
 
