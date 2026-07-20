@@ -15,15 +15,21 @@ import { motion } from 'framer-motion';
 const AreaPage = () => {
   const { area } = useParams<{ area: string }>();
   const [properties, setProperties] = useState<any[]>([]);
+  const [fetched, setFetched] = useState(false);
   const areaData = PUNE_AREAS.find(a => a.slug === area);
 
   useEffect(() => {
     if (!areaData) return;
+    setFetched(false);
+    const term = areaData.name;
     supabase.from('properties').select('*')
-      .ilike('location', `%${areaData.name}%`)
+      .or(`location.ilike.%${term}%,society_name.ilike.%${term}%`)
       .order('created_at', { ascending: false })
       .limit(12)
-      .then(({ data }) => setProperties(data || []));
+      .then(({ data }) => {
+        setProperties(data || []);
+        setFetched(true);
+      });
   }, [areaData]);
 
   if (!areaData) {
@@ -61,7 +67,13 @@ const AreaPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title={areaData.metaTitle} description={areaData.metaDescription} jsonLd={jsonLd} />
+      <SEOHead
+        title={areaData.metaTitle}
+        description={areaData.metaDescription}
+        canonical={`https://stay-seamlessly.lovable.app/rent/pune/${areaData.slug}`}
+        jsonLd={jsonLd}
+        noindex={fetched && properties.length === 0}
+      />
 
       {/* Hero */}
       <section className="bg-gradient-to-br from-primary/10 to-accent/5 py-16">

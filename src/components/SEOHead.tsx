@@ -7,9 +7,10 @@ interface SEOHeadProps {
   ogImage?: string;
   ogType?: string;
   jsonLd?: Record<string, any> | Record<string, any>[];
+  noindex?: boolean;
 }
 
-const SEOHead = ({ title, description, canonical, ogImage, ogType = 'website', jsonLd }: SEOHeadProps) => {
+const SEOHead = ({ title, description, canonical, ogImage, ogType = 'website', jsonLd, noindex }: SEOHeadProps) => {
   useEffect(() => {
     document.title = title;
 
@@ -39,6 +40,17 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = 'website', j
       link.href = canonical;
     }
 
+    // robots noindex (per-route)
+    const robotsSelector = 'meta[name="robots"][data-seo-robots]';
+    document.querySelectorAll(robotsSelector).forEach(s => s.remove());
+    if (noindex) {
+      const m = document.createElement('meta');
+      m.setAttribute('name', 'robots');
+      m.setAttribute('content', 'noindex, follow');
+      m.setAttribute('data-seo-robots', 'true');
+      document.head.appendChild(m);
+    }
+
     // JSON-LD
     const existingScripts = document.querySelectorAll('script[data-seo-jsonld]');
     existingScripts.forEach(s => s.remove());
@@ -56,8 +68,9 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = 'website', j
 
     return () => {
       document.querySelectorAll('script[data-seo-jsonld]').forEach(s => s.remove());
+      document.querySelectorAll('meta[name="robots"][data-seo-robots]').forEach(s => s.remove());
     };
-  }, [title, description, canonical, ogImage, ogType, jsonLd]);
+  }, [title, description, canonical, ogImage, ogType, jsonLd, noindex]);
 
   return null;
 };
