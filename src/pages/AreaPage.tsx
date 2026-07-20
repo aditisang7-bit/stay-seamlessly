@@ -67,7 +67,13 @@ const AreaPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title={areaData.metaTitle} description={areaData.metaDescription} jsonLd={jsonLd} />
+      <SEOHead
+        title={areaData.metaTitle}
+        description={areaData.metaDescription}
+        canonical={`https://stay-seamlessly.lovable.app/rent/pune/${areaData.slug}`}
+        jsonLd={jsonLd}
+        noindex={fetched && properties.length === 0}
+      />
 
       {/* Hero */}
       <section className="bg-gradient-to-br from-primary/10 to-accent/5 py-16">
