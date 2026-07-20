@@ -89,4 +89,18 @@ export const PUNE_AREAS: PuneArea[] = [
       { question: 'What is the average rent in Magarpatta?', answer: '1BHK apartments cost ₹12,000–₹18,000/month inside the township. 2BHK flats range from ₹18,000 to ₹30,000 per month.' },
     ],
   },
+  {
+    slug: 'thergaon',
+    name: 'Thergaon',
+    description: 'Thergaon is a fast-growing residential neighbourhood in West Pune, sandwiched between Wakad and Chinchwad. It offers modern gated societies, wide roads, and unbeatable connectivity — just 15 minutes to Hinjewadi IT Park and 10 minutes to the Wakad tech hub — making it a favourite among IT professionals and young families looking for value-for-money 1BHK, 2BHK and 3BHK homes.',
+    avgRent: '₹16,000 – ₹42,000/month',
+    nearbyParks: ['Hinjewadi IT Park (15 min)', 'Wakad Tech Hub (10 min)', 'Aundh / Baner corridor'],
+    metaTitle: 'Apartments for Rent in Thergaon, Pune | RentMeAbhi',
+    metaDescription: 'Rent verified 1BHK, 2BHK & 3BHK flats in Thergaon, Pune — 15 min to Hinjewadi IT Park. Societies like 19 Grand West, Swiss County, Sukhwani Pacific. Book on RentMeAbhi.',
+    faqs: [
+      { question: 'What is the average rent in Thergaon, Pune?', answer: 'Rentals in Thergaon typically range from ₹16,000 to ₹42,000 per month. A 1BHK costs around ₹16,000–₹22,000, a 2BHK ₹22,000–₹32,000, and a 3BHK ₹32,000–₹42,000 depending on the society and furnishing.' },
+      { question: 'How far is Thergaon from Hinjewadi IT Park?', answer: 'Thergaon is approximately 15 minutes by car from Hinjewadi IT Park and just 10 minutes from the Wakad tech hub, making it one of the most convenient locations for IT professionals in West Pune.' },
+      { question: 'Which are the popular societies for rent in Thergaon?', answer: 'Popular gated societies in Thergaon include 19 Grand West, Swiss County, Sukhwani Pacific, Diamond Rock Society and Sukhmal Heights — all offering modern amenities, covered parking and 24/7 security.' },
+    ],
+  },
 ];
