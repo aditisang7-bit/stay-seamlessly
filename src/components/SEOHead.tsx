@@ -68,8 +68,9 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = 'website', j
 
     return () => {
       document.querySelectorAll('script[data-seo-jsonld]').forEach(s => s.remove());
+      document.querySelectorAll('meta[name="robots"][data-seo-robots]').forEach(s => s.remove());
     };
-  }, [title, description, canonical, ogImage, ogType, jsonLd]);
+  }, [title, description, canonical, ogImage, ogType, jsonLd, noindex]);
 
   return null;
 };
