@@ -40,6 +40,17 @@ const SEOHead = ({ title, description, canonical, ogImage, ogType = 'website', j
       link.href = canonical;
     }
 
+    // robots noindex (per-route)
+    const robotsSelector = 'meta[name="robots"][data-seo-robots]';
+    document.querySelectorAll(robotsSelector).forEach(s => s.remove());
+    if (noindex) {
+      const m = document.createElement('meta');
+      m.setAttribute('name', 'robots');
+      m.setAttribute('content', 'noindex, follow');
+      m.setAttribute('data-seo-robots', 'true');
+      document.head.appendChild(m);
+    }
+
     // JSON-LD
     const existingScripts = document.querySelectorAll('script[data-seo-jsonld]');
     existingScripts.forEach(s => s.remove());
