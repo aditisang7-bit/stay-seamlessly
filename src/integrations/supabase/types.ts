@@ -612,7 +612,16 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_seller_profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          name: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {

@@ -36,7 +36,7 @@ const PropertyDetailPage = () => {
       const { data } = await supabase.from('properties').select('*').eq('id', id).single();
       if (data) {
         setProperty(data);
-        const { data: profile } = await supabase.from('profiles').select('*').eq('user_id', data.seller_id).single();
+        const { data: profile } = await supabase.from('public_seller_profiles').select('name, avatar_url, created_at').eq('user_id', data.seller_id).maybeSingle();
         setSeller(profile);
 
         // Fetch booked ranges
