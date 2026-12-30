@@ -1,53 +1,51 @@
-This plan covers steps 1–5 of your list, in order. I'll pause after each so you can verify. The larger requests below (enquiry flow, auto pricing overhaul, availability picker on listings, blog + auto-page generator, KYC) are separate multi-phase projects — I'll propose plans for those after step 5 lands.
+# RentMeAbhi: customer privacy and seller workspace
 
-## Step 1 — Location matching audit + fix
+## Goal
 
-**How matching works today:** `src/pages/AreaPage.tsx` runs
-`supabase.from('properties').select().ilike('location', '%<AreaName>%')`
-against the `properties.location` free-text column. That means:
-- Whatever the seller typed into `location` decides which area page the listing appears on.
-- Baner / Hinjewadi / Magarpatta pages are empty because **no live listings have those words in `location`**.
-- Your Thergaon listings do have "Thergaon" (some with a trailing space, which `ilike` still tolerates) — but there is no `/rent/pune/thergaon` route yet, so they have nowhere to appear.
-- Two Thergaon-area listings are mis-tagged: `Nakhate Nagar` uses `location: "Tapkir chowk"`, and `Sukhmal heights` / `Sai Samarth` use `location: "Near Santosh Nagar brt(s)"` — none contain "Thergaon", so they'd still miss the Thergaon page even after step 2.
+Customers can browse verified available homes, see media, send an enquiry, and contact RentMeAbhi—without seeing seller contact details or any listing price, rent, deposit, maintenance fee, brokerage, or public area-rent figures. Sellers keep private pricing controls and get a working property-management and customer CRM dashboard. Admins can manage listings and assign general enquiries.
 
-**Fixes:**
-1. Normalize the six Thergaon listings' `location` values to include `"Thergaon"` (trim trailing spaces; update the three mis-tagged rows to `"Thergaon - <landmark>"`) via a data update.
-2. Make the area-page query resilient going forward: also match against `society_name` and trim whitespace on both sides, so future typos don't hide listings.
+## Phase 1 — Protect customer-facing data and remove checkout
 
-I will not invent Baner/Hinjewadi/Magarpatta data — those pages stay empty until real listings arrive (step 4 will noindex them in the meantime).
+1. Provide public listing reads through a deliberately limited set of safe fields. Public reads include only approved, available listing details and media; they exclude `price`, `monthly_rent`, `security_deposit`, `maintenance_fee`, and `brokerage`. Keep full property access for the owner and authorized admins/checkers under existing role rules.
+2. Move every customer-facing browse, favorite, area, and property-detail screen to the safe public listing data. Remove all listing prices and area-average-price displays, price figures in marketing/FAQ copy and structured data, and payment/booking UI or claims. Keep old booking/payment records untouched; do not allow new customer checkout.
+3. Keep the existing seller-contact privacy rule. Prevent public users from reading private profiles, unapproved listings, or assigning themselves privileged roles; role assignment must be controlled by trusted access rules.
 
-## Step 2 — New /rent/pune/thergaon page
+## Phase 2 — Save and route enquiries
 
-- Add a `thergaon` entry to `src/data/puneAreas.ts` with the exact copy you supplied (intro, ₹16,000–₹42,000/month, IT parks Hinjewadi 15 min + Wakad Tech Hub 10 min, and the 3 FAQs).
-- No component changes needed — `AreaPage.tsx` and the `/rent/pune/:area` route render it automatically.
-- The "Explore Other Areas" list at the bottom of every area page is already built from `PUNE_AREAS.filter(a => a.slug !== area)`, so Thergaon appears on every other area page for free.
+1. Add a dedicated customer-enquiry record for the landing-page form, with name, mobile, email, preferred location, property type, purpose, BHK, budget, furnishing, move-in date, requirements, status, and optional assigned seller/property.
+2. The landing-page form is the first prominent action and validates required fields, formats, and length before saving. Keep enquiry details private: the submitter can receive a success state, but private contact data is visible only to Admin and the assigned seller.
+3. Use **Admin-first assignment** as the default: Admin reviews new enquiries and assigns them to a seller. Sellers see only enquiries assigned to them. Existing property-specific enquiries remain available and are included in the CRM where access rules permit.
+4. Add seller-side matching indicators using location, property type/unit type, and the customer's budget against private listing rent. Clearly distinguish matched, unmatched, and needs-review results; customers never see listing price through this matching.
 
-## Step 3 — FAQPage JSON-LD on every area page
+## Phase 3 — Seller dashboard with four tabs
 
-Already present in `AreaPage.tsx` — `jsonLd` includes a `FAQPage` entity built from `areaData.faqs`, injected through `SEOHead` as `<script type="application/ld+json">`. I'll:
-- Verify the block is emitting for each area (spot-check via the running preview).
-- Ensure Thergaon inherits it (automatic once step 2 lands).
+1. **Available Properties:** list the seller's available listings and pending-approval badges; add and edit property details and private pricing. New listings remain pending approval until the existing verification workflow approves them.
+2. **Rented Properties:** mark a listing rented without creating a duplicate; keep the property record and record status-change history.
+3. **Unavailable Properties:** show withdrawn or temporarily unavailable listings and allow reactivation. Offer deletion only with a clear confirmation and preserve linked rental/enquiry history.
+4. **Customer Enquiries & Data:** show assigned customer details and requirements, enquiry time, search/filter/sort, status updates, and Call/WhatsApp actions. Contact actions use only the customer's submitted details; seller contact remains private from buyers.
+5. Add summary counts, pagination, responsive navigation, and live updates for authorized dashboard users. Availability status and approval status remain distinct.
 
-No code change expected here unless the spot-check reveals a bug. If nothing is broken, this step is a confirmation, not an edit.
+## Phase 4 — Property media and contact actions
 
-## Step 4 — Conditional noindex for empty area pages
+1. Let sellers add 3–4 property images by file upload or URL and add video by file upload or URL. Validate supported file types and size, associate uploads with the seller's property, and keep public media limited to approved, available listings.
+2. Add floating WhatsApp and Call buttons for the platform number **+91 9356357789**. WhatsApp opens a direct chat; Call uses a `tel:` link. Encode any optional prefilled message.
 
-In `AreaPage.tsx`, after the properties fetch resolves:
-- If `properties.length === 0`, pass `noindex: true` to `SEOHead`.
-- Extend `SEOHead` to emit `<meta name="robots" content="noindex, follow">` when the prop is set, and remove it on cleanup so a page becomes indexable again as soon as it has ≥1 listing.
-- Guard against flicker: only apply noindex after the fetch has actually completed (not during the initial empty state).
+## Phase 5 — Verification
 
-## Step 5 — Unique titles + meta descriptions
-
-- **Area pages:** already unique via `metaTitle` / `metaDescription` in `puneAreas.ts` — I'll audit for duplicates and confirm.
-- **Property detail page (`PropertyDetailPage.tsx`):** confirm it renders `SEOHead` per listing with a title in the form `"<title> | RentMeAbhi"` and a description derived from that listing (location + rent + furnishing). If it's using a static/template title today, switch it to a per-property one. I'll report what I find before editing.
+1. Check public pages and their network data for price fields, including direct property links, favorites, area pages, and structured metadata.
+2. Check enquiry submission and seller/admin visibility against the selected roles; check seller property status moves, media controls, and matching indicators.
+3. Check responsive landing and seller dashboard in the running app, then resolve the platform's latest build checks. Do not modify unrelated security findings.
 
 ## Technical details
 
-- Files touched: `src/data/puneAreas.ts` (add Thergaon), `src/pages/AreaPage.tsx` (noindex logic + optional query widening), `src/components/SEOHead.tsx` (add `noindex` prop), possibly `src/pages/PropertyDetailPage.tsx` (per-listing meta).
-- Data change: one `UPDATE` on `properties` to normalize the six Thergaon `location` values.
-- No schema migration required for steps 1–5.
+- Use additive database changes only. Keep the existing `properties` data and historical bookings/payments; use a privacy-safe public read path and seller/admin-only access for pricing.
+- Store general landing enquiries separately from the existing property-specific enquiry shape so existing records and flows are not broken. Keep customer phone/email out of public listing views.
+- Use a single property row across Available, Rented, and Unavailable states; append status history instead of copying listings between tabs.
+- Use the existing image storage setup where its file limits and accepted media types allow; configure it for video only if needed. Store upload URLs on the existing property record/media fields.
+- Do not add a made-up public customer price, sample customer, or sample property. Keep the project's current RentMeAbhi styling and existing approval/role hierarchy.
 
-## Out of scope for this plan (bundled asks I'll plan separately after step 5)
+## Assumptions
 
-Enquiry → accept/reject → unlock-contact → payment flow; move-in/move-out date picker on listings replacing the current dates block; auto pricing (deposit 2×, brokerage 1×) enforced on the seller form; enquiry mirroring into Admin + Super Admin dashboards; buyer/seller KYC (Aadhaar/PAN); the 30-page SEO/AEO/GEO system, blog CMS, backlink manager, and programmatic auto-page generator. Each of these is a real multi-day feature — happy to plan them one at a time once steps 1–5 are verified live.
+- Admin-first enquiry assignment is the starting choice; it can be changed to automatic seller matching if requested.
+- Historical payment and booking rows stay stored, but customer checkout and public payment/booking claims are removed.
+- Seller and Admin can access private listing pricing; customers and the public cannot.
